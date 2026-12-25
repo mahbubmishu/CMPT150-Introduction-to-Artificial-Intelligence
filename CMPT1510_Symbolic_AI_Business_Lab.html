@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMPT 1510 · Symbolic AI Business Lab</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:#232a35;background:#e2e2e2;margin:0}main,header div{max-width:1230px;margin:auto;padding:0 3%}header{background:#25262b;color:white}header div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div{padding-block:14px}header b{border-right:1px solid #666;padding-right:15px}header span{color:#ddd}.push{margin-left:auto}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1px;margin:0}h2{font-size:20px;margin:0 0 8px}h3{margin:16px 0 5px;font-size:16px}p{margin:6px 0 12px}.title{margin:21px 0 13px}button,select,input,textarea{font:inherit;border:1px solid #c9ced4;border-radius:8px;padding:9px 12px;background:white;color:inherit;max-width:100%}button,select{cursor:pointer;font-weight:650;font-size:14px}button{background:#ba1430;color:white;border:0}button:hover{background:#8c1125}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #e69b00}.tabs{background:white;padding:5px;border-radius:11px;gap:4px}.tabs button{background:#fceef0;color:#9b1126;flex:auto}.tabs .on,.tabs button:hover{background:#ba1430;color:white}
+section,details{background:white;border-radius:14px;border:1px solid #d4d6d9;padding:19px;min-width:0}details{margin-top:13px}summary{font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}small,.muted,footer{color:#566272;font-size:14px}.tag{font-weight:750;color:#a50d29;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}.notice,.info{padding:13px 15px;border-radius:9px;background:#fff0f1;color:#771328;margin:11px 0}.info{background:#e7f5f2;color:#115854}#case{margin-bottom:13px;border-left:5px solid #b61630;display:flex;align-items:center;gap:18px;padding:15px 20px}#case p{margin:3px 0}#case svg{flex:none;width:68px}.fact{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #ddd;align-items:center;cursor:pointer}.fact input{accent-color:#b71732;width:19px;height:19px}.fact b,.pill{padding:4px 9px;border-radius:6px;background:#e9eef5}.fact strong{margin-left:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:9px;border-bottom:1px solid #e1e5e9}th{background:#f0f2f5}.scroll{overflow:auto}.yes{background:#e0f5ed;color:#135649}.no{background:#ffe7ea;color:#8a1425}.marked{background:#ffedb1}#map{width:100%;display:block;background:radial-gradient(#d5d6db .8px,transparent 1px) 0 0/16px 16px,#fafafa;border-radius:10px;margin:12px 0}#map text{text-anchor:middle;font-weight:700;font-family:system-ui;font-size:14px}#map .label{font-size:13px;paint-order:stroke;stroke:#fafafa;stroke-width:5px}#map .node{font-size:19px}.track{width:100%;accent-color:#bd1430;padding:0;margin-top:15px}.route{font-weight:700;color:#07665c}.list{display:flex;flex-wrap:wrap;gap:5px}.list b{font-size:14px;background:#eef1f6;padding:5px 9px;border-radius:6px}.list b:first-child{background:#d5eaff;color:#13477d}.toolbar{margin-top:14px;padding:12px}.toolbar label{font-size:14px;font-weight:600}textarea{width:100%}footer{padding:20px 0 35px}.metric{font-weight:760;font-size:25px}.note{border-left:4px solid #e0a43b;background:#fff7e2;padding:12px;margin-top:12px}#flow{font-weight:600;color:#145a54}.short{width:95px}
+@media(max-width:900px){.grid{grid-template-columns:100%}#case svg{display:none}.title nav{margin:0}.tabs{width:100%}section,details{padding:13px}button,select{padding:9px}#case{padding:12px}header span{font-size:12px}}
+</style>
+<header><div><b>CMPT 1510</b><span>Introduction to Artificial Intelligence</span></div></header>
+<main><div class="row title"><h1>Symbolic AI &amp; search</h1><nav class="tabs push" id="switch"><button onclick="choose(0)">Airline operations</button><button onclick="choose(1)">Food delivery</button></nav></div>
+<section id="case"></section><nav class="tabs" id="tabs"></nav><div id="view"></div>
+<footer>CMPT 1510 · Classroom simulation based on the Symbolic AI and Search Algorithms handout. All policies, connections, prices and times are fictional. No live routing or reservations.</footer></main>
+<script>
+const $=id=>document.getElementById(id),N=[...'ABCDEFGHI'],edges='AB AC BD BE DF CE CG EH GH HI GI'.split(' '),xy=[[53,185],[201,99],[201,277],[363,53],[363,185],[530,53],[363,319],[530,185],[691,185]]
+const cases=[
+{brand:'MapleSky Airlines',role:'Guided case',story:'A flight from Edmonton to Toronto was cancelled. Help a passenger reach Toronto before a meeting. The airline also wants to keep the replacement fare low.',labels:['Edmonton','Calgary','Saskatoon','Vancouver','Winnipeg','Victoria','Regina','Ottawa','Toronto'],facts:['Original flight cancelled','Booking verified','Replacement seats available','Manual review required'],stop:['Keep the existing itinerary.','Verify the booking.','Wait for seats or contact an agent.','Refer the case to a supervisor.'],permit:'Issue a new itinerary',unit:'flight',time:[70,85,150,195,80,150,110,210,250,110,465],cash:[70,110,90,55,40,110,90,65,110,60,210],ht:[320,260,280,180,180,210,220,55,0],hc:[160,110,135,95,85,110,95,45,0],deadline:570,limit:310,desc:'Minutes include scheduled connection waits. Dollar amounts are replacement fares. Each listed leg is assumed to connect with its onward flights.'},
+{brand:'River City Eats',role:'Practice case',story:'A restaurant in Edmonton has a hot meal ready. Send a courier from the kitchen to the customer before the promised delivery time while keeping delivery costs low.',labels:['Kitchen','Market','Park','Depot','Library','Barrier','Bridge','Plaza','Customer'],facts:['Order paid','Meal ready','Courier available','Address requires review'],stop:['Confirm payment.','Wait for the kitchen.','Assign a courier.','Confirm the delivery address.'],permit:'Dispatch the courier',unit:'road segment',time:[5,4,5,6,3,8,4,10,5,4,18],cash:[2,3,2,2,1,3,3,2,3,2,6],ht:[13,10,12,7,8,9,8,3,0],hc:[5,4,5,3,3,4,4,1,0],deadline:20,limit:11,desc:'Minutes include traffic and intersection delays. Dollar amounts represent estimated courier operating costs. Roads are one-way in this simplified map.'}]
+let c,which,page,facts,closed,metric,method,runs,steps,pos,timer,stage,trail,plan,op,proof,deadline,budget,answer,report,issued
+const names=['BFS','DFS','Uniform-Cost','Greedy','A*','IDA*'],titles=['1 · Facts & rules','2 · Inference & agent','3 · Route search','4 · Business decision']
+const rules=['P ∧ Q ⇒ K','K ∧ R ∧ ¬S ⇒ D','S ⇒ Review']
+const row=(a,tag='td')=>a.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')
+const table=(heads,body)=>'<div class="scroll"><table><thead><tr>'+row(heads,'th')+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+const options=(a,k)=>a.map((x,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+x+'</option>').join('')
+const button=(label,action)=>'<button onclick="'+action+'">'+label+'</button>'
+const bit=x=>x?'True':'False',idx=n=>N.indexOf(n),label=n=>c.labels[idx(n)],pathText=p=>p.join(' → '),price=v=>'$'+v
+const logical=()=>[facts[0]&&facts[1],facts[0]&&facts[1]&&facts[2]&&!facts[3],facts[3]]
+const issue=()=>facts[3]?c.stop[3]:c.stop[facts.indexOf(false)]||''
+const unit=()=>metric?'CAD':'min',h=n=>(metric?c.hc:c.ht)[idx(n)],w=e=>(metric?c.cash:c.time)[edges.indexOf(e)]
+const total=(p,arr)=>p.slice(1).reduce((v,n,i)=>v+arr[edges.indexOf(p[i]+n)],0)
+const next=n=>edges.filter(e=>e[0]===n&&e!==closed).map(e=>e[1])
+const route=p=>p.map(label).join(' → ')
+function choose(i){
+stop();which=i;c=cases[i];facts=[true,true,true,false];closed='';metric=0;method=0;stage=proof=op=0;deadline=c.deadline;budget=c.limit;answer=4;report='';issued=false;trail=[];plan=null
+$('case').innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="39" fill="#ffebed"/>'+(i?'<g stroke="#ae1530" stroke-width="4" fill="none"><circle cx="22" cy="54" r="9"/><circle cx="59" cy="54" r="9"/><path d="M22 54h20l10-24h-9m9 0 7 24M15 41h22V23H15Z"/></g>':'<path fill="#b41832" d="M15 43 34 34 34 15Q40 3 46 15L46 34 68 45 68 51 46 45 44 60 51 65 51 70 40 67 29 70 29 65 36 60 34 45 15 50Z"/>')+'</svg><div><div class="tag">'+c.role+' · '+c.brand+'</div><p>'+c.story+'</p><b>Target · '+deadline+' minutes &nbsp; / &nbsp; Budget · $'+budget+' CAD</b></div>'
+go(0)}
+function stop(){clearInterval(timer);timer=null}
+function go(k){stop();page=k;[...$('switch').children].forEach((el,i)=>el.className=i===which?'on':'');$('tabs').innerHTML=titles.map((x,i)=>'<button class="'+(i===k?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('');[logic,agent,searchUI,decision][k]()}
+function logic(){
+$('view').innerHTML='<div class="grid"><section><div class="tag">Knowledge base</div><h2>Can we proceed?</h2>A symbol names a condition. A fact gives it a value. Rules combine facts to derive conclusions. Change a fact to see which rules fire.'+c.facts.map((x,i)=>'<label class="fact"><input type="checkbox" '+(facts[i]?'checked':'')+' onchange="facts['+i+']=this.checked;resetAgent();logic()"><b>'+'PQRS'[i]+'</b>'+x+'<strong>'+bit(facts[i])+'</strong></label>').join('')+'<h3>Rules in this business</h3>'+table(['Condition ⇒ result','Meaning','Fires?'],rules.map((x,i)=>'<tr>'+row([x,['Request qualifies','Action authorized','Manual review'][i]])+'<td class="'+(logical()[i]?'yes':'no')+'">'+bit(logical()[i])+'</td></tr>').join(''))+'<div class="'+(logical()[1]?'info':'notice')+'">'+(logical()[1]?c.permit+' is permitted once a route is selected.':issue())+'</div>'+button('Trace the decision →','go(1)')+'</section><section><div class="tag">Boolean logic</div><h2>Test a truth table</h2><p>P and Q use the first two switches. The highlighted row matches their current values. Changing this operator only changes the experiment.</p><select aria-label="Logical operator" onchange="op=+this.value;logic()">'+options(['P AND Q','P OR Q','NOT P','P XOR Q','P ⇒ Q','P NAND Q','P NOR Q'],op)+'</select><p>'+['Both must be true.','At least one must be true.','Reverse P. Q is irrelevant.','Exactly one must be true.','An implication is false only when P is true and Q is false.','False only when both are true.','True only when both are false.'][op]+'</p>'+table(['P','Q','Result'],[0,1,2,3].map(x=>{let a=!!(x&2),b=!!(x&1);return '<tr class="'+(a===facts[0]&&b===facts[1]?'marked':'')+'">'+row([+a,+b,+[a&&b,a||b,!a,a!==b,!a||b,!(a&&b),!(a||b)][op]])+'</tr>'}).join(''))+'<div class="note"><b>Try a conflict</b><br>Keep P, Q and R true. Turn on S. Why does the request still qualify while authorization disappears?</div><details><summary>Check your reasoning</summary>K depends only on P and Q. Authorization D also needs R and the absence of S. A rule firing means its condition is true. An implication can be logically true even when its condition is false.</details></section></div>'}
+function resetAgent(){stage=proof=0;plan=null;issued=false;trail=[]}
+function agent(){
+let [k,d,r]=logical(),f=['Read P, Q, R and S from the current case.','P ∧ Q gives K = '+bit(k)+'.','K ∧ R ∧ ¬S gives D = '+bit(d)+'.','S = '+bit(r)+'. '+(d?'The agent may plan a route.':issue())],b=['Goal · Can we prove D?','D requires K, R and ¬S. Check K first.','K requires P and Q. Their values are '+bit(facts[0])+' and '+bit(facts[1])+', so K is '+bit(k)+'.','R is '+bit(facts[2])+' and ¬S is '+bit(!r)+'. Authorization is '+bit(d)+'.']
+$('view').innerHTML='<div class="grid"><section><div class="tag">Inference engine</div><h2>How did the system decide?</h2><p>Forward chaining starts with facts. Backward chaining begins with a goal and checks its prerequisites.</p>'+table(['Forward · facts to goal','Backward · goal to facts'],f.slice(0,proof+1).map((v,i)=>'<tr class="'+(i===proof?'marked':'')+'">'+row([v,b[i]])+'</tr>').join(''))+'<p class="row">'+button(proof===3?'Restart reasoning':'Next inference','proof=(proof+1)%4;agent()')+button('Edit facts','go(0)')+'</p><h3>Agent and environment</h3><p>The '+(which?'dispatch agent reads order and traffic updates. Its action sends a route to the courier.':'reservation agent reads booking and flight updates. Its action changes the passenger itinerary.')+' Its goal is to meet the deadline within budget.</p><div class="info" id="flow">Perceive → Decide → Act → Observe</div><p>Each cycle uses the shortest-time A* plan. A disruption resets the plan so the agent can perceive the new situation.</p></section><section><h2>Run the agent</h2>'+blockMenu()+'<div class="notice">'+(trail.length?trail.join('<hr>'):'The agent is waiting for a new request.')+'</div><div class="row">'+button(['Perceive','Decide','Act','Observe','New cycle'][stage],'cycle()')+button('Explore routes','go(2)')+'</div></section></div>'}
+function cycle(){
+if(stage===4){resetAgent();agent();return}
+let d=logical()[1]
+if(stage===0)trail.push('1. Read facts · '+facts.map((v,i)=>'PQRS'[i]+' = '+Number(v)).join(', ')+'. '+(closed?closed+' is closed.':'All links are open.'))
+if(stage===1){let save=metric;metric=0;plan=d?solve(4).at(-1).path:null;metric=save;trail.push('2. Decide · '+(d?route(plan):issue()))}
+if(stage===2){issued=d;trail.push('3. Act · '+(issued?c.permit+'.':'Hold the request. '+issue()))}
+if(stage===3){let t=plan&&total(plan,c.time),v=plan&&total(plan,c.cash);trail.push('4. Observe · '+(issued?'Status updated to '+(which?'dispatched':'rebooked')+'. Forecast '+t+' min, $'+v+'. '+(t<=deadline&&v<=budget?'Both targets met.':'Review the missed target.'):'Request on hold. Update the facts to try again.'))}
+stage++;agent()}
+function blockMenu(){return '<label>Disruption &nbsp;<select onchange="closed=this.value;resetAgent();go(page)">'+['','CE','GH','HI','GI','AB','CG'].map(e=>'<option value="'+e+'" '+(e===closed?'selected':'')+'>'+(e?label(e[0])+' → '+label(e[1])+' closed':'All links open')+'</option>').join('')+'</select></label>'}
+function solve(m){
+let frames=[],seen=[],queue=[],stack=[],visits=0,limit=h('A'),cut=Infinity,returns=[]
+const score=o=>m===2?o.g:m===3?h(o.n):o.g+h(o.n)
+function record(title,msg,path,back=''){
+frames.push({title,msg,path:[...path],back,seen:[...seen],visits,returns:[...returns],front:m===1||m===5?[...stack].reverse().map(n=>({n})):queue.slice(),limit})}
+if(m===1||m===5){
+let ida=m===5
+function walk(n,g){
+stack.push(n)
+let f=g+h(n)
+if(ida&&f>limit){cut=Math.min(cut,f);record('Prune '+n,'f = '+g+' + '+h(n)+' = '+f+' exceeds '+limit+'. Remember the smallest excess for the next round.',stack);return false}
+seen.push(n);visits++
+record('Visit '+n+' · '+label(n),ida?'f = '+g+' + '+h(n)+' = '+f+' fits the current bound of '+limit+'.':'Push '+n+' onto the current path. Try its unvisited successors alphabetically.',stack)
+if(n==='I')return true
+for(let v of next(n)){
+if(ida?stack.includes(v):seen.includes(v))continue
+if(walk(v,g+w(n+v)))return true
+stack.pop();returns.push(v+' → '+n)
+record('Backtrack '+v+' → '+n,'Remove '+v+' from the active path. Return to '+n+' to check for another branch. This is a planning step, not a return trip.',stack,v+n)
+}
+record('Branch exhausted at '+n,'No eligible successors remain on this branch.',stack);return false}
+do{
+stack=[];seen=[];cut=Infinity
+record(ida?'Set bound to '+limit:'Start a depth-first search',ida?'Search depth-first while g + h stays within this bound.':'Follow one path until a return is necessary.',[])
+if(walk('A',0))break
+limit=cut
+}while(ida&&isFinite(limit))
+}else{
+let best={A:0},opt=m===2||m===4
+queue=[{n:'A',g:0,path:['A']}]
+record('Begin at A',guides[m],[])
+while(queue.length){
+let o=queue.shift(),{n,g,path}=o
+seen.push(n);visits++
+record('Visit '+n+' · '+label(n),[ 'Remove the oldest item in the queue.','', 'Smallest accumulated cost g = '+g+'.','Smallest remaining estimate h = '+h(n)+'.','Smallest f = '+g+' + '+h(n)+' = '+score(o)+'.'][m],path)
+if(n==='I')break
+for(let v of next(n)){
+let val=g+w(n+v),known=v in best
+if(seen.includes(v)||known&&(!opt||val>=best[v]))continue
+let prev=best[v];best[v]=val
+queue=queue.filter(x=>x.n!==v);queue.push({n:v,g:val,path:[...path,v]})
+if(m!==0)queue.sort((a,b)=>score(a)-score(b)||a.n.localeCompare(b.n))
+record((known?'Improve ':'Add ')+v,m===0?'Append '+v+' to the back of the queue.':m===3?'Use h('+v+') = '+h(v)+' to rank this option.':(known?'Previous g was '+prev+'. ':'')+'g = '+g+' + '+w(n+v)+' = '+val+(m===4?'. Add h = '+h(v)+' for f = '+(val+h(v)):'')+'.',path)
+}
+}}
+let p=frames.at(-1).path
+if(p.at(-1)!=='I')throw Error('Disconnected exercise')
+record('Destination reached',route(p)+'. '+(m<2?(p.length-1)+' links.':total(p,metric?c.cash:c.time)+' '+unit()+'.'),p)
+return frames}
+const guides=['FIFO queue · Explore one level at a time to minimize links.','Path stack · Explore a branch, then backtrack. The first route may be longer.','Priority queue · Choose the smallest cost so far, g. No estimate is used.','Priority queue · Choose the smallest estimate h. Costs already paid do not affect priority.','Priority queue · Choose the smallest f = g + h. Improve a pending route whenever a cheaper one appears.','Depth-first search with a bound on g + h. Raise the bound to the smallest rejected score and repeat.']
+function objective(){return '<label>Optimize &nbsp;<select onchange="metric=+this.value;go(page)">'+options(['Time (min)','Cost (CAD)'],metric)+'</select></label>'}
+function searchUI(){
+steps=solve(method);pos=0
+$('view').innerHTML='<section class="row toolbar"><label>Search &nbsp;<select onchange="method=+this.value;go(2)">'+options(names,method)+'</select></label>'+ (method>1?objective():'<b class="muted">Unweighted graph</b>')+blockMenu()+'<span class="push">'+button('Compare results','go(3)')+'</span></section><div class="grid"><section><div class="row"><h2>'+label('A')+' → '+label('I')+'</h2><small class="push">Directed network · schematic</small></div><svg id="map" viewBox="0 0 750 385" role="img" aria-label="Route network from A to I"></svg><div class="muted">🟡 Current &nbsp; 🔵 Waiting &nbsp; ⚫ Visited &nbsp; 🟢 Path &nbsp; 🟠 Backtrack</div><div class="row" style="margin-top:15px">'+button('Reset','move(0)')+'<button id="back" onclick="move(pos-1)">‹ Back</button><button id="play" onclick="play()">▶ Play</button><button id="forward" onclick="move(pos+1)">Step ›</button>'+button('Finish','move(steps.length-1)')+'<select aria-label="Speed" id="speed" onchange="if(timer){stop();play()}"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option></select></div><input aria-label="Search step" id="seek" type="range" class="track" min="0" max="'+(steps.length-1)+'" oninput="move(+this.value)"><p class="muted">'+(method<2?'Every open link counts as one step.':('Edge labels show '+unit()+'. '+(method>2?'h is a lower bound on the remaining '+(metric?'cost':'time')+'. ':'')+c.desc))+'</p></section><section id="trace"></section></div>'+stateHTML()
+draw();branches()}
+function map(f){
+let s='<defs>'+['#8393a4','#08796f','#db6200'].map((x,i)=>'<marker id="m'+i+'" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="'+x+'"/></marker>').join('')+'</defs>',labels=''
+for(let e of edges){
+let back=f.back===e[1]+e[0],hot=f.path.join('').includes(e),[a,b]=back?f.back:e,[x,y]=xy[idx(a)],[u,v]=xy[idx(b)],d=Math.hypot(u-x,v-y),dx=(u-x)/d,dy=(v-y)/d,off=e===closed
+s+='<line x1="'+(x+23*dx)+'" y1="'+(y+23*dy)+'" x2="'+(u-26*dx)+'" y2="'+(v-26*dy)+'" stroke="'+(off?'#bd1231':back?'#db6200':hot?'#08796f':'#9baabb')+'" stroke-width="'+(hot||back?5:2.6)+'" '+(off?'stroke-dasharray="5 5"':'marker-end="url(#m'+(back?2:hot?1:0)+')"')+'/>'
+if(off||method>1)labels+='<g transform="translate('+(x+u)/2+' '+(y+v)/2+')"><rect x="-18" y="-11" width="36" height="22" rx="6" fill="white" stroke="#bdc6cd"/><text y="5" fill="'+(off?'#b21430':'#324657')+'">'+(off?'×':w(e))+'</text></g>'
+}
+s+=labels
+for(let n of N){
+let [x,y]=xy[idx(n)],end=pos===steps.length-1&&f.path.includes(n),active=n===f.path.at(-1),old=f.seen.includes(n),waiting=f.front.some(o=>o.n===n)
+s+='<g transform="translate('+x+' '+y+')"><circle r="22" fill="'+(end?'#08796f':active?'#ffcb5b':old?'#43576a':waiting?'#a4cdff':'white')+'" stroke="'+(n==='I'?'#873db2':'#617484')+'" stroke-width="'+(n==='I'?4:1.5)+'"/><text class="node" y="7" fill="'+(end||old&&!active?'white':'#203748')+'">'+n+'</text><text class="label" y="-30" fill="#263747">'+label(n)+'</text>'+(method>2?'<text class="label" y="41" fill="#683c97">h='+h(n)+'</text>':'')+'</g>'
+}
+$('map').innerHTML=s}
+function draw(){
+let f=steps[pos],last=pos===steps.length-1,stack=method===1||method===5
+if(last)stop()
+$('seek').value=pos;$('back').disabled=!pos;$('forward').disabled=last;$('play').textContent=timer?'Ⅱ Pause':last?'↻ Replay':'▶ Play'
+map(f)
+$('trace').innerHTML='<div class="row"><h2>'+names[method]+'</h2><small class="push">Step '+pos+' / '+(steps.length-1)+'</small></div>'+guides[method]+'<div aria-live="polite" class="'+(last?'info':'notice')+'"><b>'+f.title+'</b><br>'+f.msg+'</div><h3>'+(stack?'Stack · top first':method===0?'Queue · front first':'Priority queue · lowest first')+'</h3>'+(method>1&&!stack&&f.front.length?table(['Node','g',...(method>2?['h']:[]),...(method===4?['f']:[])],f.front.map(o=>'<tr>'+row([o.n,o.g,...(method>2?[h(o.n)]:[]),...(method===4?[o.g+h(o.n)]:[])])+'</tr>').join('')):'<div class="list">'+(f.front.map(o=>'<b>'+o.n+'</b>').join('')||'Empty')+'</div>')+'<h3>'+(method===5?'Visits in this round · bound '+f.limit:'Visit order')+'</h3>'+(pathText(f.seen)||'—')+'<h3>'+(last?'Solution':'Active path')+'</h3><div class="route">'+(pathText(f.path)||'—')+'</div>'+(stack?'<h3>Backtracking moves</h3>'+(f.returns.slice(-5).join(' · ')||'—')+'<p>'+button('Next backtrack','jump()')+'</p>':'')+'<small>Links in path · '+Math.max(0,f.path.length-1)+' &nbsp; Visits · '+f.visits+'</small>'}
+function jump(){let i=steps.findIndex((f,i)=>i>pos&&f.back);if(i<0)i=steps.findIndex(f=>f.back);if(i>=0)move(i);else $('trace').insertAdjacentHTML('beforeend','<p>No backtrack on this run.</p>')}
+function move(i){stop();pos=i;draw()}
+function play(){if(timer){stop();draw();return}if(pos===steps.length-1)pos=0;timer=setInterval(()=>{pos++;draw()},1000/parseFloat($('speed').value));draw()}
+function stateHTML(){return '<details><summary>State space, search trees and branching factor</summary><p>The initial state is A. The goal test checks for I. A state here is a location, and an action follows an open arrow. A transition changes the location. Earlier steps determine the cost of reaching that state.</p><label>Inspect a location &nbsp;<select id="loc" onchange="branches()">'+options(c.labels,0)+'</select></label><div class="info" id="successors"></div><p>A graph can have several routes to one location. In the full network, A → B → E and A → C → E are separate branches of the search tree that represent the same graph state E. A rooted tree gives each non-root occurrence one parent. Trees can be directed or undirected.</p><h3>How quickly can a search grow?</h3><div class="row"><label>Children per node <input id="bf" class="short" type="number" min="1" max="8" value="3" oninput="branches()"></label><label>Depth <input id="depth" type="number" class="short" min="0" max="8" value="4" oninput="branches()"></label></div><div id="growth"></div></details><details><summary>Completeness, optimality and search effort</summary><p>Completeness means finding a solution whenever one exists. Optimality means returning the best one under the chosen objective. Here all six methods can reach the goal on a finite, acyclic graph. DFS needs cycle handling on cyclic graphs and can follow an infinite branch in an infinite space.</p><p>BFS minimizes links. DFS and Greedy make no minimum-cost promise. Uniform-Cost minimizes the sum of positive edge costs. A* and IDA* also minimize that sum here. The example estimates satisfy h(I) = 0 and h(u) ≤ cost(u,v) + h(v) for each arrow. They are consistent and never overestimate the cheapest remaining cost.</p><p>For an ideal tree with branching factor b &gt; 1, BFS can store a frontier proportional to bᵈ at goal depth d. DFS can traverse up to order bᵐ nodes at maximum depth m while keeping only the current branch and pending choices, plus any visited set. IDA* revisits nodes across rounds to keep the active stack small. The animation stores extra snapshots for replay.</p></details>'}
+function branches(){
+let n=N[+$('loc').value],v=next(n),b=+$('bf').value,d=+$('depth').value
+$('successors').textContent=n+' · '+label(n)+' has '+v.length+' open successors. '+(v.map(label).join(', ')||(n==='I'?'Goal reached.':'Dead end.'))
+$('growth').innerHTML=Number.isInteger(b)&&Number.isInteger(d)&&b>=1&&b<=8&&d>=0&&d<=8?'<p>In a complete uniform tree, level d has bᵈ nodes. Total including the root = '+Array.from({length:d+1},(_,i)=>b**i).join(' + ')+' = <b>'+Array.from({length:d+1},(_,i)=>b**i).reduce((a,b)=>a+b).toLocaleString('en-CA')+'</b>.</p>':'Use whole numbers from 1 to 8 for branching and 0 to 8 for depth.'}
+function decision(){
+runs=names.map((_,m)=>solve(m))
+$('view').innerHTML='<section class="row toolbar">'+objective()+blockMenu()+button('Return to search','go(2)')+'</section><section style="margin-top:14px"><h2>Which route would you recommend?</h2><p>'+c.desc+' BFS and DFS use only connections. Their times and costs below are measured after planning. The other methods use the selected objective.</p>'+table(['Method','Route','Links','Minutes','CAD','Visits','Peak¹','Meets both?'],runs.map((r,i)=>{let f=r.at(-1),p=f.path,t=total(p,c.time),v=total(p,c.cash),ok=t<=deadline&&v<=budget;return '<tr>'+row([names[i],pathText(p),p.length-1,t,price(v),f.visits,Math.max(...r.map(x=>x.front.length))])+'<td class="'+(ok?'yes':'no')+'">'+(ok?'Yes':'No')+'</td></tr>'}).join(''))+'<p class="muted">¹ Largest number of entries in the queue or active stack. Visits include the goal and repeated visits across IDA* rounds. Ties in priority queues are alphabetical. These counts describe this run, not total memory or CPU time.</p></section><div class="grid"><section><div class="tag">Your recommendation</div><h2>Prepare a decision for the manager</h2><p>Choose a route that meets both targets. Among feasible routes, minimize '+(metric?'spending':'time')+'. If no option fits, identify the constraint you would renegotiate.</p><label>Use the route found by <select id="choice" onchange="answer=+this.value;feedback(false)">'+options(names,answer)+'</select></label><p id="selected"></p><label>Explain the trade-off<textarea rows="4" placeholder="I recommend … because … . If a link closes, I would …" oninput="report=this.value" id="memo"></textarea></label><div class="row">'+button('Check the route','feedback(true)')+button('Save my notes','saveMemo()')+'</div><div id="feedback" aria-live="polite"></div></section><section><h2>Test a disruption</h2><p>'+ (which?'Close Bridge → Plaza and optimize time. Can the courier still meet the original promise? Compare the next-best time with 20 minutes.':'Close Saskatoon → Winnipeg and optimize time. Does the best time change, or does another route tie the original plan?')+'</p><p>Change the disruption above and compare the new results. What would you tell the customer?</p><div class="'+(logical()[1]?'info':'notice')+'">'+(logical()[1]?'Rules permit action. Check the business targets separately.':'Planning only. '+issue())+'</div><details><summary>Worked answer for the original case</summary><p>'+(which?'A → C → G → H → I takes 4 + 4 + 5 + 4 = 17 minutes and costs $11. It meets the deadline and uses the full $11 budget. The least expensive route A → B → E → H → I costs $8 and takes 25 minutes. Compare the remaining routes before making a promise.':'A → C → E → H → I and A → C → G → H → I each take 555 minutes. Their fares are $345 and $370. A → B → E → H → I costs $250 but takes 585 minutes. The manager must decide which target can change.')+'</p></details></section></div>'
+$('memo').value=report;feedback(false)}
+function allRoutes(p=['A']){return p.at(-1)==='I'?[p]:next(p.at(-1)).flatMap(n=>allRoutes([...p,n]))}
+function feedback(check){
+let p=runs[answer].at(-1).path, t=total(p,c.time),v=total(p,c.cash),a=metric?c.cash:c.time,fit=q=>total(q,c.time)<=deadline&&total(q,c.cash)<=budget,valid=allRoutes().filter(fit).sort((x,y)=>total(x,a)-total(y,a))
+$('selected').textContent=route(p)+' · '+t+' min · $'+v
+$('feedback').innerHTML=check?'<div class="info">'+(valid.length?fit(p)&&total(p,a)===total(valid[0],a)?'This route meets both targets and is optimal among feasible routes.':'Compare with '+pathText(valid[0])+', which meets both targets in '+total(valid[0],c.time)+' min for $'+total(valid[0],c.cash)+'.':'None of the '+allRoutes().length+' possible routes meets both targets. Explain which target needs to change.')+' '+(t>deadline?(t-deadline)+' min late. ':'Deadline met. ')+(v>budget?'$'+(v-budget)+' over budget.':'Within budget.')+' Your written explanation is for class discussion.</div>':''}
+function saveMemo(){
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[c.brand,'Objective · '+unit(),'Closed link · '+(closed||'none'),'Target · '+deadline+' min, $'+budget,'Action authorized · '+bit(logical()[1]),names[answer],$('selected').textContent,report].join('\n')],{type:'text/plain'}));a.download='CMPT1510-'+(which?'delivery':'airline')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+choose(0)
+</script></html>

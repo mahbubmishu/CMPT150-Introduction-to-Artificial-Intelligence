@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Search | CMPT 1510</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#192d42;font:15px/1.5 system-ui,sans-serif}main,header>div{max-width:1240px;margin:auto;padding:0 3%}header{background:#132c42;color:white}header>div,.row,nav,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{padding-block:14px}header svg{width:32px}header span{color:#c1d2e1;border-left:1px solid #526579;padding-left:14px;margin-left:5px}.push{margin-left:auto}h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.3px;margin:0}h2{font-size:18px;margin:0}p{margin:5px 0}button,select{font:600 14px system-ui;color:inherit;background:white;border:1px solid #ced8e0;border-radius:8px;padding:10px 14px;cursor:pointer}button:hover,select:hover{background:#edf7f7;border-color:#16827d}button:disabled{opacity:.42;cursor:default}.primary,.primary:hover{color:white;background:#08796f;border-color:#08796f}.title{margin:24px 0 18px}.switch{background:#dfe7ed;padding:4px;border-radius:11px;gap:3px}.switch button{background:none;border:none;color:#526478}.switch .on{background:white;color:#006f66;box-shadow:0 1px 4px #142a4122}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}section,details{background:white;border:1px solid #dce3ea;border-radius:15px;overflow:hidden;box-shadow:0 3px 10px #193b5405}.bar{padding:15px 18px;border-bottom:1px solid #e2e8ee}label{font-weight:600;font-size:14px}select{padding:8px}#map{display:block;width:100%;background:radial-gradient(#dce5ed .85px,transparent 1px) 0 0/17px 17px,#fbfcfe}#map text{font:bold 19px system-ui;text-anchor:middle}#map .tag{font:bold 12px system-ui;letter-spacing:1px}.legend{justify-content:center;font-size:13px;color:#486073;gap:16px;padding:12px 4px;border-block:1px solid #e4ebf0}.legend i{display:inline-block;width:11px;height:11px;border-radius:10px;margin-right:5px}footer{padding:16px}input{width:100%;accent-color:#08796f;cursor:pointer;margin:14px 0 0}aside{padding:18px 21px}small,.label{font-size:12px;font-weight:700;letter-spacing:1px;color:#577084;text-transform:uppercase}.note{background:#e7f6f2;border-radius:10px;padding:14px;color:#12584f;min-height:108px;margin-bottom:18px}.note strong{font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 17px;align-items:center;min-height:34px}.chips b{background:#e5edf6;border-radius:7px;padding:5px 10px}.chips b:first-child,#path b{background:#08796f;color:white}#visited b:first-child{background:#e5edf6;color:inherit}.hint{color:#54697c;font-size:14px}.tabs button{border:none;background:transparent;padding:9px 12px}.tabs .on{background:#e4f5f2;color:#006e66}pre{font:13px/1.62 monospace;background:#142c41;color:#e2eef9;overflow:auto;margin:0;padding:12px 0}pre span{display:block;min-width:max-content;padding:0 14px}pre .lit{background:#80541e;color:white}pre i{color:#96b4c9;font-style:normal}details{margin:18px 0 35px}summary{cursor:pointer;padding:17px 20px;font-weight:700;font-size:17px}.inner{padding:0 20px 20px;overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:10px;border-bottom:1px solid #dae4eb}th{background:#eff4f8}#lesson{margin-top:16px}#play{min-width:90px}button:focus-visible{outline:3px solid #b87711}
+@media(max-width:900px){.grid{grid-template-columns:100%}.title nav{margin:0}header span{font-size:12px}button{padding:9px}.bar{padding:12px}.legend{gap:8px}.switch button{font-size:13px}header>div{gap:6px}.title{margin:14px 0}}
+
+body{background:#d6d6d6;color:#27272b}header{background:#26262a}header svg{fill:#ff7481;stroke:#ff7481}header span{color:#eee}
+button,.primary,.switch .on{background:#bf1731;color:white;border-color:#bf1731}
+button:hover,.primary:hover,.switch button:hover{background:#960f25;color:white;border-color:#960f25}
+.switch{background:#fff}.switch button{color:#a30f29;background:#ffeaed}
+input{accent-color:#bf1731}select:hover{border-color:#bf1731;background:#fff}
+.grid{grid-template-columns:minmax(0,1.36fr) minmax(420px,1fr);align-items:start}
+#map{max-height:355px;background:radial-gradient(#ccc .85px,transparent 1px) 0 0/17px 17px,#f4f4f4}
+footer{padding:12px 17px}aside{padding:12px 17px;border-top:1px solid #ddd}
+.chips{margin:3px 0 9px;gap:4px;min-height:26px}.chips b{padding:2px 9px}
+.note{background:#fff0f1;color:#76142a;margin:0;min-height:97px;border-radius:0;padding:12px 16px}
+.switch{flex-wrap:wrap}.switch button{padding:10px 12px}.note{min-height:110px}.grid{align-items:stretch}.chips{margin-bottom:14px}.hint{line-height:1.5}#map .cost{font-size:15px}#map .estimate{font-size:13px;fill:#4b327b;paint-order:stroke;stroke:white;stroke-width:5px}#scores{margin-bottom:12px}#scores td,#scores th{padding:4px 9px}#scores tr:first-child td{background:#fff1c6}#front b{background:#dcecff;color:#174f84}#front b:first-child{background:#205e9a;color:white}#trail b,#trail b:first-child{background:#ffedd5;color:#953e00}.switch button.on{box-shadow:inset 0 -3px 0 #820c22}.bar h2{font-size:17px}@media(max-width:900px){.grid{grid-template-columns:100%}.switch{display:grid;grid-template-columns:1fr 1fr;width:100%}.switch button{padding:9px 3px}.title nav{margin:0}} 
+[hidden]{display:none!important}
+#real{padding:15px 19px;margin-bottom:16px;border-left:5px solid #bf1731}
+#real h2{font-size:19px}#real p{max-width:880px}
+#real .hint{margin:2px 0}#task{margin-top:10px;padding:10px 13px;background:#f0f3f5;border-radius:8px}
+#solution{padding:18px;margin-top:16px}#solution p{margin:8px 0}
+#solution details{box-shadow:none;margin:10px 0}
+#map .zone{font-size:12px;letter-spacing:1px;fill:#455361}
+#map .shelf{fill:#d6dfe5;stroke:#9aaab6}
+#map.warehouse{background:#fbf9f1}
+@media(max-width:620px){#real .push{margin:0}#real{padding:12px}}
+</style>
+<header><div><svg viewBox="0 0 36 36" fill="#60ddc5" stroke="#60ddc5" stroke-width="2"><path d="M6 24L15 6 30 20 6 24 22 31 30 20" fill="none"/><circle cx="6" cy="24" r="4"/><circle cx="15" cy="6" r="4"/><circle cx="30" cy="20" r="4"/><circle cx="22" cy="31" r="3"/></svg><b>CMPT 1510</b><span>Introduction to Artificial Intelligence</span></div></header>
+<main><div class="row title"><h1>Graph search visualizer</h1><nav class="switch push"><button id="bfs">Breadth-First Search</button><button id="dfs">Depth-First Search</button><button id="greedy">Greedy Best-First</button><button id="astar">A*</button></nav></div>
+<section id="real"><div class="row"><div><h2>Real Life Example</h2><p class="hint">Warehouse robot · Loading dock A to shelf I</p></div><button id="toggle" class="push">Open warehouse</button></div>
+<div id="brief" hidden><p>A robot must collect a parcel at shelf I. It starts at loading dock A and can travel in either direction along an aisle. F is a dead end. Forklift traffic slows the direct aisle from G to I.</p>
+<p id="task"></p><p class="hint">Select a search above, then press Play or Step. The search plans a route. Once it finishes, select Run robot to see the actual trip.</p></div></section>
+<div class="grid"><section><div class="row bar" id="controls"><label>Start &nbsp;<select id="start"></select></label><label>Goal &nbsp;<select id="goal"></select></label><button class="push" id="random">⤨ &nbsp;Random graph</button><button id="example">Example</button></div>
+<div class="bar row" id="floor" hidden><b>Warehouse floor</b><span class="hint">A · Dock → I · Pick shelf</span><button class="push" id="drive" disabled>Run robot</button></div>
+<svg id="map" viewBox="0 0 640 345" role="img" aria-label="Undirected graph with nine nodes"></svg>
+<div class="legend"><span><i style="background:#f5b840"></i>Current</span><span><i style="background:#98c8ff"></i>Frontier</span><span><i style="background:#70849a"></i>Visited</span><span><i style="background:#9262ce"></i>Goal</span><span><i style="background:#078577"></i>Path</span><span id="legendBack"><i style="background:#df6400"></i>Backtrack</span></div>
+<footer><div class="row"><button id="reset" title="Return to start">↺ Reset</button><button id="back">‹ Back</button><button class="primary" id="play">▶ Play</button><button id="step">Step ›</button><select id="speed" class="push" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select></div><input id="seek" type="range" min="0" aria-label="Search step"></footer>
+<div class="bar hint"><div id="key"></div><button style="margin-top:10px" id="jump">Show first backtrack</button></div></section>
+<section><div class="bar row"><h2 id="heading"></h2><small class="push" id="count"></small></div>
+<div class="note" id="note" aria-live="polite"></div>
+<aside><div class="row"><small id="structure"></small><span class="push hint" id="next"></span></div>
+<div id="front" class="chips"></div><div id="scores"></div>
+<small>First visit order</small><div id="visited" class="chips"></div>
+<div id="returns"><small>Backtracking moves</small><div class="chips" id="trail"></div></div>
+<div class="row"><small id="route"></small><b class="push" id="cost"></b></div><div id="path" class="chips"></div>
+<div class="hint" id="rule"></div></aside></section></div>
+<section id="solution" hidden><h2>Warehouse solution</h2><p id="progress"></p><details id="answer"><summary>Reveal the four routes and explanations</summary><div class="inner">
+<p><b>BFS · Fewest aisle segments</b><br>A → C → G → I takes three segments. BFS finds I from G before the deeper routes are explored.</p>
+<p><b>DFS · Backtracking</b><br>The planner first explores A → B → D → F. With no new exit at F, it returns to D and then B. It continues via E, giving the six-segment route A → B → E → C → G → H → I.</p>
+<p><b>Greedy · Closest estimated distance</b><br>A → B → E → H → I takes 2 + 4 + 7 + 2 = <b>15 seconds</b>. B and C have equal estimates, so B wins alphabetically. From B the estimate at E looks better than the estimate at C, even though the route through E is slow.</p>
+<p><b>A* · Fastest delivery</b><br>A → C → G → H → I takes 2 + 2 + 2 + 2 = <b>8 seconds</b>. At G, the direct aisle to I takes 10 seconds. Going through H takes only 4 seconds. A* updates the route to I when it finds this saving.</p>
+<p><b>Discussion</b> Why can choosing a longer route help a warehouse meet a delivery deadline?</p>
+</div></details></section>
+<details><summary>Compare all four searches</summary><div class="inner"><table><thead><tr><th>Search</th><th>First visits</th><th>Solution path</th><th>Edges</th><th>Total cost</th><th>Visited</th></tr></thead><tbody id="results"></tbody></table>
+<p id="lesson"></p><p class="hint">BFS minimizes edge count. A* minimizes total cost with the heuristic used here. Greedy follows the smallest estimate to the goal. DFS follows one branch at a time. DFS backtracking does not add edges to the solution path. A dash means the search uses an unweighted graph.</p></div></details>
+<details id="estimates"><summary>How are the estimates calculated?</summary><div class="inner">Each edge has a travel cost. The estimate h(n) is the straight-line distance from node n to the goal in the diagram’s coordinate system, divided by 100 and rounded down. Each edge costs at least its straight-line distance divided by 100, rounded up. This makes the estimate consistent and ensures it never exceeds the cheapest remaining cost. Changing the goal recalculates every estimate. Ties are resolved alphabetically.</div></details>
+</main>
+<script>
+const $=id=>document.getElementById(id),nodes=[...'ABCDEFGHI'],xy={A:[52,175],B:[176,95],C:[176,255],D:[320,58],E:[320,175],F:[464,58],G:[320,290],H:[464,175],I:[588,175]}
+const names={bfs:'Breadth-First Search',dfs:'Depth-First Search',greedy:'Greedy Best-First Search',astar:'A* Search'}
+const example={AB:2,AC:2,BD:2,DF:2,BE:4,CE:2,CG:2,EH:7,GH:2,HI:2,GI:10}
+let warehouse=false,saved=null
+let weights=example,mode='bfs',index=0,frames,timer,graph,h
+const edge=(a,b)=>a<b?a+b:b+a,dist=(a,b)=>Math.hypot(xy[a][0]-xy[b][0],xy[a][1]-xy[b][1])/100
+const cost=p=>p.slice(1).reduce((s,n,i)=>s+weights[edge(p[i],n)],0)
+for(let id of ['start','goal'])$(id).innerHTML=nodes.map(n=>'<option>'+n+'</option>').join('')
+$('start').value='A';$('goal').value='I'
+function search(m,a,z){
+let out=[],q=[a],seen=[],trail=[],g={[a]:0},parent={[a]:null},stack=[],cur=null
+const rank=n=>h[n]+(m==='astar'?g[n]:0)
+function snap(title,msg,back=null){
+let path=[]
+for(let u=cur;u;u=parent[u])path.unshift(u)
+out.push({title,msg,back,cur,path,trail:[...trail],seen:[...seen],q:m==='dfs'?[...stack].reverse():[...q],g:{...g}})
+}
+if(m==='dfs'){
+function visit(n){
+cur=n;stack.push(n);seen.push(n)
+snap('Visit '+n,'Push '+n+' onto the path stack. '+(n===z?'The goal has been reached.':'Look for the first unvisited neighbour in alphabetical order.'))
+if(n===z)return true
+for(let v of graph[n]){
+if(seen.includes(v))continue
+parent[v]=n
+if(visit(v))return true
+stack.pop();cur=n;trail.push(v+' → '+n)
+snap('Backtrack '+v+' → '+n,'Pop '+v+' from the stack and return to '+n+'. '+v+' stays visited. The current path loses one edge.',[v,n])
+}
+snap('Dead end at '+n,'All neighbours of '+n+' have been visited. The next step returns to '+parent[n]+'.')
+return false
+}
+snap('Start at '+a,'Find '+z+' by following one branch at a time. Watch the path stack shrink when a branch ends.')
+visit(a)
+}else{
+let bfs=m==='bfs',star=m==='astar'
+snap('Start at '+a,'Find a route to '+z+'. '+(bfs?'The queue removes the oldest entry first.':star?'Choose the smallest sum of cost so far and estimated cost remaining.':'Choose the smallest estimated remaining cost.'))
+while(q.length){
+cur=q.shift();seen.push(cur)
+snap('Visit '+cur,bfs?'Remove '+cur+' from the front of the queue.':star?'Lowest f = g + h = '+g[cur]+' + '+h[cur]+' = '+rank(cur)+'.':'Lowest h = '+h[cur]+'. The cost already paid does not affect this choice.')
+if(cur===z)break
+let changed=false
+for(let v of graph[cur]){
+const alt=g[cur]+(bfs?1:weights[edge(cur,v)])
+if(seen.includes(v)||v in g&&(!star||alt>=g[v]))continue
+let old=g[v];parent[v]=cur;g[v]=alt;changed=true
+if(old===undefined)q.push(v)
+if(!bfs)q.sort((x,y)=>rank(x)-rank(y)||x.localeCompare(y))
+snap((old!==undefined?'Improve ':bfs?'Enqueue ':'Add ')+v,(bfs?'Discover '+v+' from '+cur+'. ':old!==undefined?'Lower g from '+old+' to '+alt+' via '+cur+'. ':'From '+cur+' to '+v+' costs '+weights[edge(cur,v)]+'. ')+(bfs?'Append '+v+' to the queue.':star?'f = '+alt+' + '+h[v]+' = '+rank(v)+'.':'Priority h = '+h[v]+'.'))
+}
+if(!changed)snap('Finish '+cur,'No new '+(star?'or cheaper ':'')+'routes to add. Continue with '+q[0]+'.')
+}}
+const p=out.at(-1).path
+snap('Goal reached · '+z,'The solution has '+(p.length-1)+' edge'+(p.length===2?'':'s')+(m==='dfs'||m==='bfs'?'':' and costs '+cost(p)+(warehouse?' seconds':''))+'. '+(m==='dfs'?'The final path excludes backtracking moves.':'Compare this route with the other searches below.'))
+return out
+}
+function build(){
+pause();index=0
+$('controls').hidden=warehouse
+for(let id of ['floor','brief','solution'])$(id).hidden=!warehouse
+$('map').classList.toggle('warehouse',warehouse)
+$('map').setAttribute('aria-label',warehouse?'Warehouse aisles from dock A to shelf I. F is a dead end.':'Undirected graph with nine nodes')
+$('toggle').textContent=warehouse?'Return to graph':'Open warehouse'
+$('toggle').setAttribute('aria-expanded',warehouse)
+$('task').textContent={bfs:'BFS challenge · Can you reach the shelf in the fewest aisle segments?',dfs:'DFS challenge · Follow the first unvisited neighbour alphabetically. At F, which junction will the planner return to first?',greedy:'Greedy challenge · Pick the smallest h at every step. Does the closest-looking option give the fastest delivery?',astar:'A* challenge · Find the fastest route. At G, compare the direct aisle to I with the detour through H.'}[mode]
+let a=$('start').value,z=$('goal').value
+graph=Object.fromEntries(nodes.map(n=>[n,nodes.filter(v=>edge(n,v) in weights)]))
+h=Object.fromEntries(nodes.map(n=>[n,Math.floor(dist(n,z))]))
+let runs=Object.keys(names).map(m=>{let r=search(m,a,z);if(mode===m)frames=r;return r.at(-1)})
+$('results').innerHTML=runs.map((f,i)=>'<tr><th>'+['BFS','DFS','Greedy','A*'][i]+'</th><td>'+f.seen.join(' → ')+'</td><td>'+f.path.join(' → ')+'</td><td>'+(f.path.length-1)+'</td><td>'+(i<2?'—':cost(f.path)+(warehouse?' s':''))+'</td><td>'+f.seen.length+'</td></tr>').join('')
+$('lesson').textContent='BFS uses '+(runs[0].path.length-1)+' edge(s). A* finds a minimum cost of '+cost(runs[3].path)+(warehouse?' seconds.':'.')
+const firstReturn=frames.findIndex(f=>f.back);$("jump").hidden=firstReturn<0;$("jump").onclick=()=>go(firstReturn);$("seek").max=frames.length-1
+draw()}
+function draw(){
+let f=frames[index],done=index===frames.length-1,dfs=mode==='dfs',star=mode==='astar',informed=star||mode==='greedy'
+if(done)pause()
+for(let m in names){$(m).classList.toggle('on',mode===m);$(m).setAttribute('aria-pressed',mode===m)}
+$('heading').textContent=names[mode];$('count').textContent='Step '+index+' / '+(frames.length-1);$('seek').value=index;$('back').disabled=!index;$('step').disabled=done
+$('play').textContent=timer?'Ⅱ Pause':done?'↻ Replay':'▶ Play'
+$('note').innerHTML='<strong>'+f.title+'</strong><p>'+f.msg+'</p>'
+$('note').style.background=f.back?'#ffedcf':'#fff0f1'
+$('structure').textContent=dfs?'Path stack · top first':informed?'Priority queue':'Queue · front first'
+$('next').textContent=done?'Complete':f.q.length?(dfs?'Top ':'First ')+f.q[0]:''
+$('returns').hidden=$('legendBack').hidden=!dfs
+for(let [id,arr] of Object.entries({front:f.q,visited:f.seen,path:f.path,trail:f.trail}))$(id).innerHTML=arr.length?arr.map(n=>'<b>'+n+'</b>').join(id==='path'?' → ':''):'<span class="hint">—</span>'
+$('route').textContent=done?'Solution path':'Current path';$('cost').textContent=informed?(warehouse?'Time '+cost(f.path)+' s':'Cost '+cost(f.path)):(warehouse?'Segments ':'Edges ')+Math.max(0,f.path.length-1)
+$('estimates').hidden=!informed
+$('drive').disabled=!done
+$('progress').textContent=done?names[mode]+' found '+f.path.join(' → ')+'. '+({bfs:'Three segments reach the shelf.',dfs:'The planner returned from F to D and from D to B before it found the shelf.',greedy:'The trip takes 15 seconds.',astar:'The minimum travel time is 8 seconds.'})[mode]:'Predict the route before revealing the worked solutions.'
+$('scores').innerHTML=informed&&f.q.length?'<table><thead><tr><th>Node</th><th>g</th><th>h</th><th>'+(star?'f = g + h':'Priority = h')+'</th></tr></thead><tbody>'+f.q.map(n=>'<tr><td>'+n+'</td><td>'+f.g[n]+'</td><td>'+h[n]+'</td><td>'+(star?f.g[n]+h[n]:h[n])+'</td></tr>').join('')+'</tbody></table>':''
+$('key').textContent=informed?(warehouse?'Aisle labels show seconds. h estimates the seconds remaining to shelf I.':'Edge labels show travel costs. h estimates the remaining cost to the goal.'):dfs?'Orange arrows show the return to a parent. A backtracking move shortens the active path.':'Each connection counts as one step. BFS explores one level at a time.'
+$('rule').textContent=dfs?'The stack holds the active branch. When no unvisited neighbour remains, pop the current node and return to its parent.':informed?'g is the cost so far. h estimates the remaining cost. '+(star?'A* chooses the lowest g + h and updates cheaper routes.':'Greedy chooses the lowest h, ignoring g.')+' Ties go alphabetically.':'First in, first out. Add new neighbours alphabetically at the back of the queue. Each level adds one edge.'
+let svg='<defs><marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14Z" fill="#df6400"/></marker></defs>',labels=''
+if(warehouse){
+svg+='<rect x="5" y="5" width="630" height="335" rx="12" fill="none" stroke="#b9b7ae" stroke-width="3"/>'
+for(let [x,y,count] of [[24,25,5],[24,274,5],[125,159,5],[235,16,3],[235,298,3],[368,112,4],[494,282,5],[535,46,4]]){
+for(let i=0;i<count;i++)svg+='<rect class="shelf" x="'+(x+i*19)+'" y="'+y+'" width="16" height="29" rx="2"/>'
+}
+svg+='<text x="465" y="24" class="zone">DEAD END</text><path d="M499 42v32" stroke="#bd1731" stroke-width="6"/>'
+}
+for(let [e,w] of Object.entries(weights)){
+let [a,b]=e,[x,y]=xy[a],[u,v]=xy[b],hot=f.path.join('').includes(e)||f.path.join('').includes(b+a)
+svg+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+(hot?'#078577':'#9ba7b3')+'" stroke-width="'+(hot?6:3)+'"/>'
+if(informed)labels+='<g transform="translate('+(x+u)/2+' '+(y+v)/2+')"><rect x="-13" y="-11" width="26" height="22" rx="6" fill="white" stroke="#b4bec8"/><text class="cost" y="5" fill="#334155">'+w+'</text></g>'
+}
+if(f.back){
+let [a,b]=f.back,[x,y]=xy[a],[u,v]=xy[b],d=Math.hypot(u-x,v-y),dx=(u-x)/d,dy=(v-y)/d
+svg+='<line x1="'+(x+24*dx)+'" y1="'+(y+24*dy)+'" x2="'+(u-31*dx)+'" y2="'+(v-31*dy)+'" stroke="#df6400" stroke-width="6" marker-end="url(#arrow)"/>'
+}
+if(informed)svg+=labels
+for(let n of nodes){
+let [x,y]=xy[n],goal=n===$('goal').value,start=n===$('start').value,fill=done&&f.path.includes(n)?'#08796f':n===f.cur?'#f5b840':f.seen.includes(n)?'#526c85':f.q.includes(n)?'#b6d9ff':'white'
+svg+='<g transform="translate('+x+' '+y+')"><title>'+n+' connects to '+graph[n].join(', ')+'</title>'+(goal||start?'<circle r="28" fill="none" stroke="'+(goal?'#9262ce':'#078577')+'" stroke-width="3"/><text class="tag" y="-35" fill="'+(goal?'#7543af':'#08796f')+'">'+(warehouse?(goal?'SHELF I':'DOCK A'):start&&goal?'START / GOAL':goal?'GOAL':'START')+'</text>':'')+'<circle r="22" fill="'+fill+'" stroke="#71879c" stroke-width="1.8"/><text y="7" fill="'+(['#526c85','#08796f'].includes(fill)?'white':'#162f46')+'">'+n+'</text>'+(informed?'<text class="estimate" y="43">h='+h[n]+'</text>':'')+'</g>'
+}
+$('map').innerHTML=svg
+}
+$('toggle').onclick=()=>{
+if(!warehouse){
+saved={weights,a:$('start').value,z:$('goal').value,mode,index}
+warehouse=true;weights=example;$('start').value='A';$('goal').value='I';$('answer').open=false;build()
+}else{
+warehouse=false;weights=saved.weights;mode=saved.mode;$('start').value=saved.a;$('goal').value=saved.z;build();go(saved.index)
+}}
+$('drive').onclick=()=>{
+let path=frames.at(-1).path,weighted=mode==='greedy'||mode==='astar'
+let times=[0]
+for(let i=1;i<path.length;i++)times.push(times.at(-1)+(weighted?weights[edge(path[i-1],path[i])]:1))
+let total=times.at(-1)
+draw()
+let robot=document.createElementNS('http://www.w3.org/2000/svg','g')
+robot.innerHTML='<circle r="21" fill="#18283d" stroke="white" stroke-width="2"/><rect x="-13" y="-9" width="26" height="18" rx="5" fill="#f8c950"/><rect x="-9" y="-6" width="18" height="9" rx="4" fill="#152238"/><path d="M-5 -3v3 M5 -3v3" stroke="white" stroke-width="3"/><path d="M0 -10v-5" stroke="#f8c950" stroke-width="3"/><animateTransform attributeName="transform" type="translate" begin="indefinite" values="'+path.map(n=>xy[n].join(' ')).join(';')+'" keyTimes="'+times.map(t=>t/total).join(';')+'" dur="'+(weighted?total:total*1.1)+'s" fill="freeze"/>'
+$('map').appendChild(robot)
+robot.lastElementChild.beginElement()
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function go(i){pause();index=i;draw()}
+function play(){if(timer){pause();return}if(index===frames.length-1)index=0;timer=setInterval(()=>{index++;draw()},850/parseFloat($('speed').value));draw()}
+$('play').onclick=play;$('speed').onchange=()=>{if(timer){pause();play()}}
+$('step').onclick=()=>go(index+1);$('back').onclick=()=>go(index-1);$('reset').onclick=()=>go(0);$('seek').oninput=e=>go(+e.target.value)
+
+$('start').onchange=$('goal').onchange=build
+for(let m in names)$(m).onclick=()=>{mode=m;build()}
+$('example').onclick=()=>{weights=example;$('start').value='A';$('goal').value='I';build()}
+$('random').onclick=()=>{
+let pool=Object.keys(example).concat(['BC','DE','EG','FH','FI','EF']),reached=['A'];weights={}
+function add(options){let e=options[Math.floor(Math.random()*options.length)];weights[e]=Math.ceil(dist(...e))+Math.floor(Math.random()*6);return e}
+while(reached.length<9){let e=add(pool.filter(([a,b])=>reached.includes(a)!==reached.includes(b)));reached.push([...e].find(n=>!reached.includes(n)))}
+while(Object.keys(weights).length<11)add(pool.filter(e=>!(e in weights)))
+build()}
+build()
+</script></html>
